@@ -1,0 +1,37 @@
+services:
+  # ── Backend (Node.js) ──────────────────────────────────────────────
+  - type: web
+    name: demand-forecast-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BACKEND_PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false          # you'll paste this in the Render dashboard
+      - key: JWT_SECRET
+        sync: false          # you'll paste this in the Render dashboard
+      - key: ML_SERVICE_URL
+        sync: false          # will be set after ML service is deployed
+
+  # ── ML Service (Python/Flask) ──────────────────────────────────────
+  - type: web
+    name: demand-forecast-ml
+    runtime: python
+    rootDir: ml-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:10000
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # ── Frontend (Static HTML) ─────────────────────────────────────────
+  - type: web
+    name: demand-forecast-frontend
+    runtime: static
+    rootDir: frontend
+    staticPublishPath: .

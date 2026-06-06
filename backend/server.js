@@ -21,8 +21,18 @@ const app = express();
 connectDB();
 
 // Middleware
+const allowedOrigins = process.env.FRONTEND_URL
+    ? [process.env.FRONTEND_URL]
+    : ['*'];
+
 app.use(cors({
-    origin: '*', // Allow all origins for development
+    origin: allowedOrigins.includes('*') ? '*' : function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
     credentials: true
 }));
 app.use(express.json());
@@ -53,7 +63,7 @@ app.get('/health', (req, res) => {
 // Error handler (must be last)
 app.use(errorHandler);
 
-const PORT = process.env.BACKEND_PORT || 5500;
+const PORT = process.env.PORT || process.env.BACKEND_PORT || 5500;
 
 app.listen(PORT, () => {
     console.log(`Backend server running on port ${PORT}`);
